@@ -4,73 +4,49 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@firebase/firestore": "^4.1.3",
-    "@mercadopago/sdk-react": "^0.0.13",
-    "@testing-library/jest-dom": "^5.16.5",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
+    "@mercadopago/sdk-react": "^1.2.0",
     "axios": "^1.4.0",
-    "browserify-fs": "^1.0.0",
-    "dotenv-webpack": "^8.0.1",
-    "firebase": "^10.4.0",
-    "firebase-admin": "^11.5.0",
+    "firebase": "12.10.0",
     "formik": "^2.4.3",
     "framer-motion": "^10.15.2",
-    "path-browserify": "^1.0.1",
     "prop-types": "^15.8.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^4.8.0",
-    "react-router-dom": "^6.8.2",
-    "react-scripts": "5.0.1",
-    "react-text-mask": "^5.5.0",
+    "react-router-dom": "^7.18.5",
     "react-toastify": "^9.1.3",
-    "react-video-thumbnail": "^0.1.3",
-    "serviceworker": "^0.1.7",
     "styled-components": "^5.3.8",
     "web-vitals": "^2.1.4",
-    "webpack": "^5.75.0",
     "yup": "^1.2.0"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "start:prod": "NODE_ENV=production npm run build && serve -s build",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "start": "vite --host 127.0.0.1 --port 3000",
+    "build": "vite build",
+    "start:prod": "vite preview --host 127.0.0.1 --port 3000",
+    "test": "node --test tests/*.test.cjs",
+    "lint": "eslint src"
   },
   "devDependencies": {
-    "eslint": "^8.35.0",
-    "eslint-config-airbnb": "^19.0.4",
-    "eslint-plugin-import": "^2.27.5",
-    "eslint-plugin-jsx-a11y": "^6.7.1",
-    "eslint-plugin-react": "^7.32.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "memory-fs": "^0.5.0",
-    "os-browserify": "^0.3.0"
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-transform-modules-commonjs": "^7.29.0",
+    "@babel/preset-react": "^7.29.0",
+    "@eslint/js": "^10.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
+    "vite": "^8.4.1"
   },
   "description": "This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).",
   "main": "index.js",
   "keywords": [],
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "^1.13.6"
+    }
+  }
 }

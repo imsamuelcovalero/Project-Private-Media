@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -23,7 +22,7 @@ function SubscriptionComponent() {
 
   const navigate = useNavigate();
 
-  const subscriptionValue = parseFloat(process.env.REACT_APP_SUBSCRIPTION_VALUE);
+  const subscriptionValue = parseFloat(import.meta.env.REACT_APP_SUBSCRIPTION_VALUE);
 
   /* useEffect que verifica se existe um token válido */
   useEffect(() => {
@@ -73,8 +72,8 @@ function SubscriptionComponent() {
         userId: user.id,
         paymentDetails: formData,
         selectedPaymentMethod,
-        description: process.env.REACT_APP_SUBSCRIPTION_DESCRIPTION,
-        external_reference: process.env.REACT_APP_MERCADOPAGO_ID,
+        description: import.meta.env.REACT_APP_SUBSCRIPTION_DESCRIPTION,
+        external_reference: import.meta.env.REACT_APP_MERCADOPAGO_ID,
       });
 
       if (response && response.status === 'approved') {
@@ -103,7 +102,7 @@ function SubscriptionComponent() {
         userId: user.id,
         paymentDetails: formData,
         selectedPaymentMethod,
-        external_reference: process.env.REACT_APP_MERCADOPAGO_ID,
+        external_reference: import.meta.env.REACT_APP_MERCADOPAGO_ID,
       });
 
       if (response && response.status === 'pending') {

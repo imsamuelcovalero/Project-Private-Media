@@ -17,7 +17,7 @@ async function handleRequest(requestFunc, errorMessage) {
     console.log(error);
     const outPutErrorMessage = error.response?.data?.message || error.response?.statusText
     || errorMessage;
-    throw new Error(outPutErrorMessage);
+    throw new Error(outPutErrorMessage, { cause: error });
   }
 }
 

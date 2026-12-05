@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/media-has-caption */
 /* File: src/components/CategoryComponent/MediaDetailed.component.jsx */
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';

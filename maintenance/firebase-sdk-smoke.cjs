@@ -1,0 +1,23 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { createRequire } = require('node:module');
+const backend = createRequire(path.resolve(__dirname, '../backend/package.json'));
+const frontend = createRequire(path.resolve(__dirname, '../frontend/package.json'));
+(async () => {
+  const admin = backend('firebase-admin/app');
+  const app = admin.initializeApp({ projectId: 'demo-private-media' }, 'offline-security-check');
+  assert.equal(typeof backend('firebase-admin/auth').getAuth(app).verifyIdToken, 'function');
+  const store = backend('firebase-admin/firestore').getFirestore(app);
+  assert.equal(store.doc('users/synthetic').path, 'users/synthetic');
+  await admin.deleteApp(app);
+  const { initializeApp, deleteApp } = frontend('firebase/app');
+  const { getFirestore, doc, terminate } = frontend('firebase/firestore');
+  const client = initializeApp({ projectId: 'demo-private-media', apiKey: 'synthetic-demo-api-key' });
+  const db = getFirestore(client);
+  assert.equal(doc(db, 'users/synthetic').path, 'users/synthetic');
+  const { Metadata } = frontend('@grpc/grpc-js');
+  const metadata = new Metadata(); metadata.set('x-local-test', 'synthetic');
+  assert.deepEqual(metadata.get('x-local-test'), ['synthetic']);
+  await terminate(db); await deleteApp(client);
+  console.log('PASS: Firebase Admin 14 modular APIs, Firebase client 12 and gRPC override load and construct local references without credentials or requests');
+})().catch(error => { console.error(error); process.exitCode = 1; });
