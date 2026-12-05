@@ -1,12 +1,13 @@
 // File: userService.js em backend/src/services
-const admin = require('firebase-admin');
+const { getFirestore } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 const boom = require('@hapi/boom');
 const { th } = require('date-fns/locale');
 
 /* função responsável por verificar o token do usuário */
 const getUserByToken = async (idToken) => {
   try {
-    const decodedIdToken = await admin.auth().verifyIdToken(idToken);
+    const decodedIdToken = await getAuth().verifyIdToken(idToken);
 
     return decodedIdToken;
   } catch (error) {
@@ -17,7 +18,7 @@ const getUserByToken = async (idToken) => {
 /* função responsável por buscar o usuário no banco de dados */
 const getUserFromFirestore = async (uid) => {
   try {
-    const usersCollection = admin.firestore().collection('usuários');
+    const usersCollection = getFirestore().collection('usuários');
     const snapshot = await usersCollection.where('uid', '==', uid).get();
 
     if (snapshot.empty) {
@@ -37,7 +38,7 @@ const getUserFromFirestore = async (uid) => {
 
 /* função responsável por atualizar o status da assinatura do usuário */
 const updateSubscriptionStatus = async (uid, status) => {
-  const usersCollection = admin.firestore().collection('usuários');
+  const usersCollection = getFirestore().collection('usuários');
   
   // Buscar o documento com base no uid
   const querySnapshot = await usersCollection.where('uid', '==', uid).get();

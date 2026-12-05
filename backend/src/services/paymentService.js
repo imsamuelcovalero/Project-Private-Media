@@ -1,14 +1,19 @@
 /* File: src/services/paymentService.js */
-const mercadopago = require('mercadopago');
-const admin = require('firebase-admin');
+const { MercadoPagoConfig, Payment } = require('mercadopago');
+const { getFirestore } = require('firebase-admin/firestore');
 const boom = require('@hapi/boom');
 const { addDays } = require('date-fns');
 
-mercadopago.configurations.setAccessToken(process.env.MERCADOPAGO_ACCESS_TOKEN);
+// Resolve credentials only when a payment operation is requested.
+const getPaymentClient = () => {
+  const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  if (!accessToken) throw boom.serverUnavailable('Pagamento não configurado.');
+  return new Payment(new MercadoPagoConfig({ accessToken }));
+};
+
 
 /* função para processar o pagamento */
 const processPayment = async (paymentData) => {
-  console.log('paymentData', paymentData);
   let payment;
   
   switch(paymentData.selectedPaymentMethod) {
@@ -42,14 +47,11 @@ function validateError(error) {
     errorStatus = error.status;
   }
 
-  console.log('errorMessage', errorMessage, 'errorStatus', errorStatus);
-
   return { errorMessage, errorStatus };
 }
 
 /* função para processar oa primeira etapa do pagamento com pix */
 const processPixPayment = async (paymentData) => {
-  console.log('processPixPayment', paymentData);
   const { transaction_amount, payment_method_id, payer } = paymentData.paymentDetails;
   const { external_reference } = paymentData;
 
@@ -61,14 +63,13 @@ const processPixPayment = async (paymentData) => {
   };
   
   try {
-    const pixPayment = await mercadopago.payment.create(pixPaymentData);
+    const pixPayment = await getPaymentClient().create({ body: pixPaymentData });
     
-    const { status, status_detail, id, point_of_interaction, external_reference } = pixPayment.body;
+    const { status, status_detail, id, point_of_interaction, external_reference } = pixPayment;
     const transaction_data = point_of_interaction.transaction_data;
 
     return { status, status_detail, id, transaction_data, external_reference };
   } catch (error) {
-    console.error('Erro ao processar o pagamento com Pix:', error);
     const { errorMessage } = validateError(error);
     throw boom.internal(errorMessage);
   }
@@ -86,8 +87,8 @@ const processCreditCardPayment = async (paymentData) => {
   };
 
   try {
-    const creditCardPayment = await mercadopago.payment.save(creditCardPaymentData);
-    const { status, status_detail, id } = creditCardPayment.body;
+    const creditCardPayment = await getPaymentClient().create({ body: creditCardPaymentData });
+    const { status, status_detail, id } = creditCardPayment;
 
     if (status === 'approved') {
       await updateSubscription(paymentData.userId);
@@ -95,7 +96,6 @@ const processCreditCardPayment = async (paymentData) => {
 
     return { status, status_detail, id };
   } catch (error) {
-    console.error('Erro ao processar o pagamento com cartão de crédito:', error);
     const { errorMessage } = validateError(error);
     throw boom.internal(errorMessage);
   }
@@ -106,10 +106,9 @@ const verifyPaymentStatus = async (transactionData) => {
   const { paymentId } = transactionData;
   
   try {
-    const payment = await mercadopago.payment.findById(paymentId);
+    const payment = await getPaymentClient().get({ id: paymentId });
 
-    const { status, status_detail } = payment.body;
-    console.log('status', status, 'status_detail', status_detail);
+    const { status, status_detail } = payment;
     
     if (status === 'approved') {
       await updateSubscription(transactionData.userId);
@@ -118,7 +117,6 @@ const verifyPaymentStatus = async (transactionData) => {
     return { status, status_detail, id: paymentId };
 
   } catch (error) {
-    console.error('Erro ao verificar o status do pagamento:', error);
     const { errorMessage } = validateError(error);
     throw boom.internal(errorMessage);
   }
@@ -127,12 +125,11 @@ const verifyPaymentStatus = async (transactionData) => {
 /* Função que cancela o pagamento */
 const cancelPayment = async (paymentId) => {
   try {
-    const payment = await mercadopago.payment.cancel(paymentId);
-    const { status, status_detail } = payment.body;
+    const payment = await getPaymentClient().cancel({ id: paymentId });
+    const { status, status_detail } = payment;
 
     return { status, status_detail, id: paymentId };
   } catch (error) {
-    console.error('Erro ao cancelar o pagamento:', error);
     const { errorMessage } = validateError(error);
     throw boom.internal(errorMessage);
   }
@@ -140,8 +137,7 @@ const cancelPayment = async (paymentId) => {
 
 /* Função que atualiza a assinatura do usuário no Firestore */
 const updateSubscription = async (uid) => {
-  console.log('uid', uid);
-  const usersCollection = admin.firestore().collection('usuários');
+  const usersCollection = getFirestore().collection('usuários');
 
   const currentDate = new Date();
   const newExpiryDate = addDays(currentDate, 30); // Adiciona exatos 30 dias
@@ -150,13 +146,11 @@ const updateSubscription = async (uid) => {
     const snapshot = await usersCollection.where('uid', '==', uid).get();
 
     if (snapshot.empty) {
-      console.log("Documento não existe.");
       throw boom.notFound('Usuário não encontrado');
     }
 
     let userDocRef;
     snapshot.forEach(doc => {
-      console.log(doc.id, '=>', doc.data());
       userDocRef = doc.ref;
     });
 

@@ -1,0 +1,8 @@
+# Keep generated logs, historical audits and simulation manifests local.
+*
+!.gitignore
+!README.md
+!smoke.cjs
+!firebase-sdk-smoke.cjs
+!backend-expanded-audit.json
+!frontend-expanded-audit.json

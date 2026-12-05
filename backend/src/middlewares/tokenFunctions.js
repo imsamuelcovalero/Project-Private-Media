@@ -1,6 +1,6 @@
 /* tokenFunctions.js  em backend/src/middlewares */
 const boom = require('@hapi/boom');
-const admin = require('firebase-admin');
+const { getAuth } = require('firebase-admin/auth');
 require('dotenv').config();
 
 const tokenFunctions = {
@@ -11,7 +11,7 @@ const tokenFunctions = {
     if (!token) throw new boom.unauthorized('Token not provided');
 
     try {
-      const decoded = await admin.auth().verifyIdToken(token);
+      const decoded = await getAuth().verifyIdToken(token);
 
       req.user = decoded;
 
